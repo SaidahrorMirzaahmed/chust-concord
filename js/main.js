@@ -165,21 +165,28 @@
     var goal = function () { return Math.round(bottom() - head.offsetHeight); };
     // ekran past bo'lsa, birinchi bo'limning oxirigacha oddiy suriladi
     var low = function () { return Math.max(0, bottom() - (root.clientHeight - bar.offsetHeight) - 2); };
-    var run = 0, ended = 0, lastT = 0, lastD = 0, peak = 0, idle = 0, prevY = Y(), dir = 0, touch = null, held = false;
+    var run = 0, ended = 0, lastT = 0, lastD = 0, peak = 0, idle = 0, prevY = Y(), dir = 0, touch = null, held = false, painted = false;
 
     var paint = function () {
       var y = Y(), T = goal();
-      if (y <= T + 200) root.style.setProperty('--p', Math.min(1, Math.max(0, y / T)).toFixed(4));
-      if (y > low() + (T - low()) * 0.15) prod.classList.add('in');
+      if (y <= T + 200 || !painted) {
+        // rasm joyida turadi, mahsulotlar varag'i uning ustiga chiqadi
+        var s = Math.max(hero.offsetTop - head.offsetHeight, low()), k = Math.min(1, Math.max(0, (y - s) / (T - s)));
+        root.style.setProperty('--p', k.toFixed(4));
+        root.style.setProperty('--pin', Math.min(T - s, Math.max(0, y - s)).toFixed(1));
+        painted = true;
+      }
+      if (y > low() + (T - low()) * 0.4) prod.classList.add('in');
       else if (y <= low() + 1) prod.classList.remove('in');
     };
     var glide = function (to) {
       cancelAnimationFrame(run); clearTimeout(idle);
-      var from = Y(), t0 = 0, ms = 450 + 500 * Math.min(1, Math.abs(to - from) / goal());
+      var from = Y(), t0 = 0, ms = 500 + 800 * Math.min(1, Math.abs(to - from) / goal());
       var step = function (t) {
         t0 = t0 || t;
         var k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3) * (1 + 3 * k);
         window.scrollTo({ top: from + (to - from) * e, behavior: 'instant' });
+        paint();
         if (k < 1) run = requestAnimationFrame(step);
         else { run = 0; ended = performance.now(); }
       };
@@ -198,7 +205,7 @@
       var now = performance.now(), gap = now - lastT, d = Math.abs(e.deltaY);
       if (run) peak = Math.max(peak, d);
       // trekpad inersiyasi: so'nib borayotgan hodisalar yangi harakat emas
-      var tail = ended && gap < 120 && d <= lastD * 1.3 && now - ended < (d < peak * 0.8 ? 2500 : 350);
+      var tail = ended && gap < 150 && (d <= lastD * 1.3 || d < peak * 0.6) && now - ended < (d < peak * 0.8 ? 2500 : 350);
       lastT = now; lastD = d;
       if (run || tail) { if (e.cancelable) e.preventDefault(); return; }
       ended = 0; peak = d;

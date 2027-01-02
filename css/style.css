@@ -194,13 +194,25 @@ dialog p{margin:12px 2px}
 .hero-next:hover{background:#DFE7ED}
 .hero-next svg{width:22px;height:22px}
 /* Birinchi ekran va mahsulotlar orasidagi silliq o'tish (js/main.js) */
-.glide .hero>img{transform:translateY(calc(var(--p,0)*16%)) scale(calc(1 + var(--p,0)*.06));will-change:transform}
-.glide .hero-text{opacity:calc(1 - var(--p,0)*1.5);transform:translateY(calc(var(--p,0)*-48px))}
-.glide #mahsulotlar h2,.glide .tile{opacity:0;transform:translateY(56px)}
-.glide #mahsulotlar.in h2,.glide #mahsulotlar.in .tile{opacity:1;transform:none;transition:opacity .6s ease-out,transform .8s cubic-bezier(.16,1,.3,1)}
-.glide #mahsulotlar.in .tile:nth-child(2){transition-delay:.07s}
-.glide #mahsulotlar.in .tile:nth-child(3){transition-delay:.14s}
-.glide #mahsulotlar.in .tile:nth-child(n+4){transition-delay:.2s}
+.sheet{position:relative;z-index:1;background:#fff}
+.hero-next svg{animation:bob 1.6s ease-in-out infinite}
+.glide .hero{transform:translateY(calc(var(--pin,0)*1px))}
+.glide .hero>img{transform:scale(calc(1 + var(--p,0)*.22));transform-origin:60% 60%;will-change:transform}
+.glide .hero::before{content:"";position:absolute;inset:0;z-index:1;background:#06101A;opacity:calc(var(--p,0)*.75)}
+.glide .hero-text{opacity:calc(1 - var(--p,0)*1.7);transform:translateY(calc(var(--p,0)*-170px)) scale(calc(1 - var(--p,0)*.12));transform-origin:0 100%}
+.glide .hero-next{opacity:calc(1 - var(--p,0)*4)}
+.glide .sheet{--r2:calc((1 - var(--p,0))*56px);border-radius:var(--r2) var(--r2) 0 0;box-shadow:0 -24px 60px rgba(6,16,26,calc(var(--p,0)*(1 - var(--p,0))*2))}
+.glide .sheet:not(.in) h2,.glide .sheet:not(.in) .tile{opacity:0}
+.glide .sheet.in h2{animation:rise .8s cubic-bezier(.16,1,.3,1) backwards}
+.glide .sheet.in .tile{animation:rise 1s cubic-bezier(.2,1.15,.35,1) backwards}
+.glide .sheet.in .tile img{animation:zoom 1.5s cubic-bezier(.16,1,.3,1) backwards}
+.glide .sheet.in .tile:nth-child(1),.glide .sheet.in .tile:nth-child(1) img{animation-delay:.1s}
+.glide .sheet.in .tile:nth-child(2),.glide .sheet.in .tile:nth-child(2) img{animation-delay:.24s}
+.glide .sheet.in .tile:nth-child(3),.glide .sheet.in .tile:nth-child(3) img{animation-delay:.38s}
+.glide .sheet.in .tile:nth-child(n+4),.glide .sheet.in .tile:nth-child(n+4) img{animation-delay:.5s}
+@keyframes rise{from{opacity:0;transform:translateY(150px) scale(.86)}}
+@keyframes zoom{from{transform:scale(1.35)}}
+@keyframes bob{50%{transform:translateY(6px)}}
 @media(min-width:768px) and (max-height:730px){
   .hero-text{padding-block:28px}
   .hero h1{font-size:clamp(3rem,10.5vh,4.6rem)}
@@ -243,7 +255,7 @@ dialog p{margin:12px 2px}
   .top .tel{display:none}
   .top-in{min-height:62px}
   .nav{padding-inline:16px}
-  :root{--above:170px}
+  :root{--above:168px}
   .hero{background:var(--navy)}
   .hero>img{height:max(100% - 325px,260px);object-position:50% 100%}
   .hero::after{background:linear-gradient(to top,var(--navy) 234px,rgba(18,48,74,.82) 300px,rgba(18,48,74,.6) 375px,rgba(18,48,74,0) 440px)}
@@ -275,4 +287,4 @@ dialog p{margin:12px 2px}
   .bar a{display:flex;align-items:center;justify-content:center;gap:9px;min-height:50px;border-radius:var(--r);border:2px solid var(--navy);color:var(--navy);font-weight:600;text-decoration:none}
   .bar .bar-tg{background:var(--navy);color:#fff}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
