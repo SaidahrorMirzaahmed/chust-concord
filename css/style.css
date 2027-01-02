@@ -1,6 +1,6 @@
 @font-face{font-family:"Sofia Sans Extra Condensed";src:url(../assets/fonts/sofia-sans-extra-condensed.woff2) format("woff2");font-weight:700 800;font-display:swap}
 @font-face{font-family:"Sofia Sans";src:url(../assets/fonts/sofia-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
-:root{--bg:#fff;--band:#F6F5F0;--line:#D5D9DC;--ink:#1D2730;--mut:#51606C;--navy:#12304A;--navy2:#1F4A6E;--r:4px;--head:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;--body:"Sofia Sans",system-ui,sans-serif}
+:root{--above:163px;--bg:#fff;--band:#F6F5F0;--line:#D5D9DC;--ink:#1D2730;--mut:#51606C;--navy:#12304A;--navy2:#1F4A6E;--r:4px;--head:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;--body:"Sofia Sans",system-ui,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:124px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 var(--body)}
@@ -49,7 +49,7 @@ button{cursor:pointer}
 .nav a:hover{border-color:var(--navy)}
 .burger{display:none;min-height:44px;padding:8px 18px;border:1px solid #7C8A95;border-radius:var(--r);background:#fff;font-weight:600}
 
-.hero{position:relative;display:grid;align-items:end;min-height:min(620px,calc(100vh - 160px));background:#26313A;color:#fff;overflow:hidden}
+.hero{position:relative;display:grid;align-items:end;min-height:calc(100vh - var(--above));min-height:calc(100svh - var(--above));background:#26313A;color:#fff;overflow:hidden}
 .hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 72%}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(78deg,rgba(9,20,31,.88) 8%,rgba(9,20,31,.62) 38%,rgba(9,20,31,0) 70%)}
 .hero-text{position:relative;z-index:1;padding-block:56px}
@@ -190,8 +190,27 @@ dialog p{margin:12px 2px}
 .box-b button{min-height:44px;padding:8px 18px;border:1px solid #7C8A95;border-radius:var(--r);background:#fff;font-weight:600}
 .box-b [data-x]{margin-left:auto}
 
+.hero-next{position:absolute;z-index:2;right:max(32px,(100% - 1300px)/2);bottom:56px;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#fff;color:var(--navy);transition:background .15s,color .15s}
+.hero-next:hover{background:#DFE7ED}
+.hero-next svg{width:22px;height:22px}
+/* Birinchi ekran va mahsulotlar orasidagi silliq o'tish (js/main.js) */
+.glide .hero>img{transform:translateY(calc(var(--p,0)*16%)) scale(calc(1 + var(--p,0)*.06));will-change:transform}
+.glide .hero-text{opacity:calc(1 - var(--p,0)*1.5);transform:translateY(calc(var(--p,0)*-48px))}
+.glide #mahsulotlar h2,.glide .tile{opacity:0;transform:translateY(56px)}
+.glide #mahsulotlar.in h2,.glide #mahsulotlar.in .tile{opacity:1;transform:none;transition:opacity .6s ease-out,transform .8s cubic-bezier(.16,1,.3,1)}
+.glide #mahsulotlar.in .tile:nth-child(2){transition-delay:.07s}
+.glide #mahsulotlar.in .tile:nth-child(3){transition-delay:.14s}
+.glide #mahsulotlar.in .tile:nth-child(n+4){transition-delay:.2s}
+@media(min-width:768px) and (max-height:730px){
+  .hero-text{padding-block:28px}
+  .hero h1{font-size:clamp(3rem,10.5vh,4.6rem)}
+  .hero-act{margin-top:20px}
+  .hero-next{bottom:28px}
+}
 @media(max-width:1000px){
+  :root{--above:113px}
   html{scroll-padding-top:84px}
+  .hero::after{background:linear-gradient(to top,rgba(9,20,31,.9),rgba(9,20,31,.72) 380px,rgba(9,20,31,0) 620px)}
   .wrap{width:calc(100% - 48px)}
   .top-in{display:flex;gap:14px}
   .brand{order:-1;margin-right:auto;font-size:1.9rem}
@@ -224,10 +243,12 @@ dialog p{margin:12px 2px}
   .top .tel{display:none}
   .top-in{min-height:62px}
   .nav{padding-inline:16px}
-  .hero{display:block;min-height:0;background:var(--navy)}
-  .hero>img{position:static;height:auto;aspect-ratio:4/2.9}
-  .hero::after{display:none}
-  .hero-text{padding-block:26px 32px}
+  :root{--above:170px}
+  .hero{background:var(--navy)}
+  .hero>img{height:max(100% - 325px,260px);object-position:50% 100%}
+  .hero::after{background:linear-gradient(to top,var(--navy) 234px,rgba(18,48,74,.82) 300px,rgba(18,48,74,.6) 375px,rgba(18,48,74,0) 440px)}
+  .hero-text{padding-block:26px 24px}
+  .hero-act .line,.hero-next{display:none}
   .hero-act .btn{width:100%}
   .tiles{grid-template-columns:1fr 1fr;gap:26px 14px}
   .tile .ph{aspect-ratio:1}

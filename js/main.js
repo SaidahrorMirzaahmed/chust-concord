@@ -155,4 +155,113 @@
     if (e.key === 'ArrowRight') show(at + 1);
     if (e.key === 'ArrowLeft') show(at - 1);
   });
+
+  /* Birinchi ekran <-> mahsulotlar: ozgina surilsa ham to'liq o'tadi, yarmida to'xtamaydi */
+  var hero = $('.hero'), head = $('.top'), prod = $('#mahsulotlar'), bar = $('.bar'), root = document.documentElement;
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    root.classList.add('glide');
+    var Y = function () { return window.scrollY; };
+    var bottom = function () { return hero.offsetTop + hero.offsetHeight; };
+    var goal = function () { return Math.round(bottom() - head.offsetHeight); };
+    // ekran past bo'lsa, birinchi bo'limning oxirigacha oddiy suriladi
+    var low = function () { return Math.max(0, bottom() - (root.clientHeight - bar.offsetHeight) - 2); };
+    var run = 0, ended = 0, lastT = 0, lastD = 0, peak = 0, idle = 0, prevY = Y(), dir = 0, touch = null, held = false;
+
+    var paint = function () {
+      var y = Y(), T = goal();
+      if (y <= T + 200) root.style.setProperty('--p', Math.min(1, Math.max(0, y / T)).toFixed(4));
+      if (y > low() + (T - low()) * 0.15) prod.classList.add('in');
+      else if (y <= low() + 1) prod.classList.remove('in');
+    };
+    var glide = function (to) {
+      cancelAnimationFrame(run); clearTimeout(idle);
+      var from = Y(), t0 = 0, ms = 450 + 500 * Math.min(1, Math.abs(to - from) / goal());
+      var step = function (t) {
+        t0 = t0 || t;
+        var k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3) * (1 + 3 * k);
+        window.scrollTo({ top: from + (to - from) * e, behavior: 'instant' });
+        if (k < 1) run = requestAnimationFrame(step);
+        else { run = 0; ended = performance.now(); }
+      };
+      run = requestAnimationFrame(step);
+    };
+    // d > 0 pastga, d < 0 tepaga; qayerga o'tish kerak (yoki null)
+    var next = function (d) {
+      var y = Y(), T = goal();
+      if (d > 0 && y >= low() - 1 && y < T - 1) return T;
+      if (d < 0 && y > low() + 1 && y <= T + 1) return 0;
+      return null;
+    };
+
+    window.addEventListener('wheel', function (e) {
+      if (e.ctrlKey || box.open || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      var now = performance.now(), gap = now - lastT, d = Math.abs(e.deltaY);
+      if (run) peak = Math.max(peak, d);
+      // trekpad inersiyasi: so'nib borayotgan hodisalar yangi harakat emas
+      var tail = ended && gap < 120 && d <= lastD * 1.3 && now - ended < (d < peak * 0.8 ? 2500 : 350);
+      lastT = now; lastD = d;
+      if (run || tail) { if (e.cancelable) e.preventDefault(); return; }
+      ended = 0; peak = d;
+      var to = next(e.deltaY);
+      if (to !== null && e.cancelable) { e.preventDefault(); glide(to); }
+    }, { passive: false });
+
+    window.addEventListener('touchstart', function (e) {
+      held = true;
+      touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, own: !!run, done: !!run } : null;
+    }, { passive: true });
+    window.addEventListener('touchmove', function (e) {
+      if (!touch || box.open || e.touches.length > 1 || (window.visualViewport && visualViewport.scale > 1.05)) return;
+      if (!touch.done) {
+        var dy = touch.y - e.touches[0].clientY, dx = touch.x - e.touches[0].clientX;
+        if (Math.abs(dy) < 3 && Math.abs(dx) < 3) return;
+        touch.done = true;
+        var to = Math.abs(dy) >= Math.abs(dx) ? next(dy) : null;
+        if (to !== null && e.cancelable) { touch.own = true; glide(to); }
+      }
+      if (touch.own && e.cancelable) e.preventDefault();
+    }, { passive: false });
+    var lift = function (e) { if (!e.touches.length) { held = false; touch = null; settle(); } };
+    window.addEventListener('touchend', lift);
+    window.addEventListener('touchcancel', lift);
+
+    document.addEventListener('keydown', function (e) {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || box.open || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      var sp = e.key === ' ' && !e.target.closest('a,button,summary');
+      var d = e.key === 'ArrowDown' || e.key === 'PageDown' || (sp && !e.shiftKey) ? 1 : e.key === 'ArrowUp' || e.key === 'PageUp' || (sp && e.shiftKey) ? -1 : 0;
+      if (!d) return;
+      var to = next(d);
+      if (run) e.preventDefault();
+      else if (to !== null) { e.preventDefault(); glide(to); }
+    });
+
+    // Boshqa yo'l bilan yarmida to'xtab qolsa ham (inersiya, skrollbar) oxiriga yetkazadi
+    var settle = function () {
+      clearTimeout(idle);
+      idle = setTimeout(function () {
+        var y = Y(), T = goal();
+        if (run || held || y <= low() + 1 || y >= T - 1) return;
+        glide(dir > 0 || (!dir && y > T / 2) ? T : 0);
+      }, 110);
+    };
+    window.addEventListener('scroll', function () {
+      var y = Y();
+      if (y !== prevY) dir = y > prevY ? 1 : -1;
+      prevY = y;
+      paint();
+      if (!run) settle();
+    }, { passive: true });
+    window.addEventListener('resize', function () { paint(); if (!run) settle(); });
+
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href="#mahsulotlar"],a.brand');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      var up = a.classList.contains('brand');
+      history.replaceState(null, '', up ? location.pathname + location.search : '#mahsulotlar');
+      if (Y() <= goal() + 1) glide(up ? 0 : goal());
+      else window.scrollTo({ top: up ? 0 : goal(), behavior: 'smooth' });
+    });
+    paint(); settle();
+  }
 })();
